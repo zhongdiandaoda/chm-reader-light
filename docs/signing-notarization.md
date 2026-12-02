@@ -4,7 +4,7 @@ This page explains the current macOS trust status for CHMReaderLight release bui
 
 ## Current Status
 
-Current release builds are not Apple-notarized yet. They are packaged for open-source distribution and are ad-hoc signed so bundled native files can run from the app bundle, but they do not yet carry an Apple Developer ID signature or a stapled notarization ticket.
+Both DMG and ZIP release builds are not Apple-notarized yet. They are packaged for open-source distribution and are ad-hoc signed so bundled native files can run from the app bundle, but they do not yet carry an Apple Developer ID signature or a stapled notarization ticket.
 
 Because of that, macOS may block the first launch after download. If you choose to run the app, open **System Settings > Privacy & Security**, review the blocked app message, and allow CHMReaderLight to open.
 
@@ -17,7 +17,7 @@ A fully notarized release would require:
 - A valid Apple Developer ID Application certificate.
 - Hardened runtime and signing settings that cover the Electron app, bundled native extractor, and dependent native libraries.
 - Apple notarization for each distributed archive.
-- A stapled notarization ticket on the app bundle before zipping.
+- A stapled notarization ticket on the app bundle before creating the DMG and zip.
 - Release verification that confirms Gatekeeper accepts the downloaded app on a clean macOS machine.
 
 Until that process is implemented and verified, release notes, README text, and install docs should keep the current notarization caveat.
@@ -29,7 +29,7 @@ Until that process is implemented and verified, release notes, README text, and 
 - Verify the packaged app with `codesign --verify` before release.
 - Verify Gatekeeper behavior with `spctl --assess` after signing changes.
 - Record the `notarytool` submission and staple steps in [Release Checklist](./release.md) before publishing notarized artifacts.
-- Test `CHMReaderLight-mac-arm64.zip` after any signing, entitlement, or packaging change.
+- Test both `CHMReaderLight-mac-arm64.dmg` and `CHMReaderLight-mac-arm64.zip` after any signing, entitlement, or packaging change.
 
 ## User-Safe Messaging
 

@@ -17,7 +17,7 @@ test('README stays concise and uses an actual app screenshot', () => {
   assert.ok(readme.split('\n').length <= 130);
   assert.ok(englishReadme.split('\n').length <= 130);
   assert.ok(markdownFiles.length <= 15);
-  assert.match(readme, /!\[CHMReaderLight 实际空书库界面\]\(\.\/docs\/assets\/app-preview\.png\)/);
+  assert.match(readme, /!\[Actual CHMReaderLight empty library\]\(\.\/docs\/assets\/app-preview\.png\)/);
   assert.match(englishReadme, /!\[Actual CHMReaderLight empty library\]\(\.\.\/assets\/app-preview\.png\)/);
   assert.equal(preview.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   assert.equal(preview.readUInt32BE(16), 2504);
@@ -38,7 +38,7 @@ test('README translations cover every supported application language', () => {
   const i18n = fs.readFileSync(path.join(projectRoot, 'src', 'i18n.ts'), 'utf-8');
   const readmePaths: Record<string, string> = {
     en: 'docs/readme/README.en.md',
-    'zh-CN': 'README.md',
+    'zh-CN': 'docs/readme/README.zh-CN.md',
     'zh-TW': 'docs/readme/README.zh-TW.md',
     ja: 'docs/readme/README.ja.md',
     ko: 'docs/readme/README.ko.md',
@@ -619,6 +619,8 @@ test('release template stays aligned with release workflow artifacts', () => {
   for (const name of [
     'CHMReaderLight-mac-arm64.zip',
     'CHMReaderLight-mac-arm64.zip.sha256',
+    'CHMReaderLight-mac-arm64.dmg',
+    'CHMReaderLight-mac-arm64.dmg.sha256',
   ]) assert.match(releaseTemplate, new RegExp(name.replaceAll('.', '[.]')));
   assert.match(releaseTemplate, /gh attestation verify/);
   assert.match(releaseTemplate, /not Apple-notarized yet/);
@@ -2016,7 +2018,7 @@ test('macOS packaging vendors chmlib into the app bundle', () => {
     'the staged app must be fully signed before it replaces the published dist bundle',
   );
   assert.match(packageScript, /trap cleanupPackagingStaging EXIT/);
-  assert.match(preflightScript, /clang codesign curl ditto install_name_tool lipo otool patch shasum swift tar/);
+  assert.match(preflightScript, /clang codesign curl ditto hdiutil install_name_tool lipo otool patch shasum swift tar/);
   assert.match(iconScript, /rasterize-svg[.]swift/);
   assert.match(iconScript, /1024 1024 100 185[.]4/);
   assert.doesNotMatch(iconScript, /sips[^\n]+\$source_svg/);

@@ -27,13 +27,17 @@
 
 ## 下载与安装
 
-从 [GitHub Releases](https://github.com/zhongdiandaoda/chm-reader-light/releases) 下载 `CHMReaderLight-mac-arm64.zip`。
+从 [GitHub Releases](https://github.com/zhongdiandaoda/chm-reader-light/releases) 下载 `CHMReaderLight-mac-arm64.dmg`（推荐）或 `CHMReaderLight-mac-arm64.zip`。
 
-每个 zip 都配有 `.zip.sha256`。下载到同一目录后运行：
+每个下载都配有对应的 `.sha256` 校验文件。下载到同一目录后运行：
 
 ```bash
+shasum -a 256 -c CHMReaderLight-mac-arm64.dmg.sha256
+# 如果下载的是 ZIP：
 shasum -a 256 -c CHMReaderLight-mac-arm64.zip.sha256
 ```
+
+打开 DMG，将 **CHMReaderLight.app** 拖入 **Applications（应用程序）**，复制完成后推出磁盘映像。
 
 当前构建尚未完成 Apple notarization。首次启动如被拦截，请在 **系统设置 > 隐私与安全性** 中确认打开。完整步骤见 [安装指南](../install-macos.md)。
 

@@ -77,46 +77,48 @@ function verifyReleaseTemplate() {
   }
 
   for (const artifactName of artifactNames) {
-    const zipName = `${artifactName}.zip`;
-    const checksumName = `${zipName}.sha256`;
-    const attestationCommand = `gh attestation verify ${zipName} --repo ${repositorySlug}`;
-    const downloadBaseUrl = `https://github.com/${repositorySlug}/releases/download/v0.0.0-test`;
+    for (const extension of ['zip', 'dmg']) {
+      const artifactFileName = `${artifactName}.${extension}`;
+      const checksumName = `${artifactFileName}.sha256`;
+      const attestationCommand = `gh attestation verify ${artifactFileName} --repo ${repositorySlug}`;
+      const downloadBaseUrl = `https://github.com/${repositorySlug}/releases/download/v0.0.0-test`;
 
-    requireIncludes(releaseTemplate, zipName, 'release template artifact', errors);
-    requireIncludes(releaseTemplate, checksumName, 'release template checksum file', errors);
-    requireIncludes(releaseWorkflow, zipName, 'release workflow artifact', errors);
-    requireIncludes(releaseWorkflow, checksumName, 'release workflow checksum file', errors);
-    requireIncludes(releaseTemplate, `shasum -a 256 -c ${checksumName}`, 'release template checksum command', errors);
-    requireIncludes(releaseTemplate, attestationCommand, 'release template attestation command', errors);
-    requireIncludes(
-      renderedReleaseBody,
-      `[${zipName}](${downloadBaseUrl}/${zipName})`,
-      'rendered tag-specific artifact download link',
-      errors,
-    );
-    requireIncludes(
-      renderedReleaseBody,
-      `[${checksumName}](${downloadBaseUrl}/${checksumName})`,
-      'rendered tag-specific checksum download link',
-      errors,
-    );
-    requireIncludes(readme, zipName, 'README artifact guidance', errors);
-    requireIncludes(readme, checksumName, 'README checksum guidance', errors);
-    requireIncludes(englishReadme, zipName, 'English README artifact guidance', errors);
-    requireIncludes(englishReadme, checksumName, 'English README checksum guidance', errors);
-    requireIncludes(
-      installGuide,
-      'https://github.com/' + repositorySlug + '/releases/latest/download/' + zipName,
-      'install guide latest artifact download link',
-      errors,
-    );
-    requireIncludes(
-      installGuide,
-      'https://github.com/' + repositorySlug + '/releases/latest/download/' + checksumName,
-      'install guide latest checksum download link',
-      errors,
-    );
-    requireIncludes(releaseArtifactChecker, `'${zipName}'`, 'check-release-artifacts expected artifact', errors);
+      requireIncludes(releaseTemplate, artifactFileName, 'release template artifact', errors);
+      requireIncludes(releaseTemplate, checksumName, 'release template checksum file', errors);
+      requireIncludes(releaseWorkflow, artifactFileName, 'release workflow artifact', errors);
+      requireIncludes(releaseWorkflow, checksumName, 'release workflow checksum file', errors);
+      requireIncludes(releaseTemplate, `shasum -a 256 -c ${checksumName}`, 'release template checksum command', errors);
+      requireIncludes(releaseTemplate, attestationCommand, 'release template attestation command', errors);
+      requireIncludes(
+        renderedReleaseBody,
+        `[${artifactFileName}](${downloadBaseUrl}/${artifactFileName})`,
+        'rendered tag-specific artifact download link',
+        errors,
+      );
+      requireIncludes(
+        renderedReleaseBody,
+        `[${checksumName}](${downloadBaseUrl}/${checksumName})`,
+        'rendered tag-specific checksum download link',
+        errors,
+      );
+      requireIncludes(readme, artifactFileName, 'README artifact guidance', errors);
+      requireIncludes(readme, checksumName, 'README checksum guidance', errors);
+      requireIncludes(englishReadme, artifactFileName, 'English README artifact guidance', errors);
+      requireIncludes(englishReadme, checksumName, 'English README checksum guidance', errors);
+      requireIncludes(
+        installGuide,
+        'https://github.com/' + repositorySlug + '/releases/latest/download/' + artifactFileName,
+        'install guide latest artifact download link',
+        errors,
+      );
+      requireIncludes(
+        installGuide,
+        'https://github.com/' + repositorySlug + '/releases/latest/download/' + checksumName,
+        'install guide latest checksum download link',
+        errors,
+      );
+      requireIncludes(releaseArtifactChecker, `'${artifactFileName}'`, 'check-release-artifacts expected artifact', errors);
+    }
   }
 
   requirePattern(

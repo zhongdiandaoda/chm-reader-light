@@ -32,13 +32,13 @@ test('package commands expose only Apple Silicon macOS builds', () => {
   assert.equal(packageJson.scripts['package:release:mac:arm64'], 'bash scripts/package-macos-release.sh arm64');
 });
 
-test('release automation publishes only the Apple Silicon artifact pair', () => {
+test('release automation publishes only the Apple Silicon ZIP and DMG artifacts', () => {
   const workflow = read('.github/workflows/release.yml');
   const artifactChecker = require('../scripts/check-release-artifacts');
   const liveReleaseChecker = read('scripts/check-live-release.js');
 
   assert.doesNotMatch(workflow, /x64|macos-15-intel|matrix[.]arch/i);
-  assert.deepEqual(artifactChecker.EXPECTED_RELEASE_ARTIFACTS, ['CHMReaderLight-mac-arm64.zip']);
+  assert.deepEqual(artifactChecker.EXPECTED_RELEASE_ARTIFACTS, ['CHMReaderLight-mac-arm64.zip', 'CHMReaderLight-mac-arm64.dmg']);
   assert.doesNotMatch(liveReleaseChecker, /x64|mac-x64/i);
 });
 

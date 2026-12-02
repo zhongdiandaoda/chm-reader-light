@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const EXPECTED_RELEASE_ARTIFACTS = [
   'CHMReaderLight-mac-arm64.zip',
+  'CHMReaderLight-mac-arm64.dmg',
 ];
 const EXPECTED_RELEASE_FILES = new Set(
   EXPECTED_RELEASE_ARTIFACTS.flatMap((artifactName) => [
@@ -38,7 +39,7 @@ function calculateChecksum(artifactPath) {
 }
 
 function isMacReleaseFile(fileName) {
-  return /^CHMReaderLight-mac-.+\.zip(?:\.sha256)?$/.test(fileName);
+  return /^CHMReaderLight-mac-.+\.(?:zip|dmg)(?:\.sha256)?$/.test(fileName);
 }
 
 function findUnexpectedReleaseFiles(releaseDir) {

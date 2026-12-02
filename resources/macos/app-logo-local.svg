@@ -1,0 +1,16 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>Local test flask logo</title>
+  <desc>Purple square with a white laboratory flask and mint liquid for the local test application.</desc>
+  <defs>
+    <linearGradient id="local-background" x1="18" y1="0" x2="108" y2="128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#4C1D95"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#local-background)"/>
+  <path d="M48 25H80M54 25V53L31 91C27 98 31 105 39 105H89C97 105 101 98 97 91L74 53V25" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45 78H83L93 95C95 98 93 100 89 100H39C35 100 33 98 35 95L45 78Z" fill="#5EEAD4"/>
+  <circle cx="57" cy="67" r="4" fill="#5EEAD4"/>
+  <circle cx="70" cy="57" r="3" fill="#C4B5FD"/>
+  <circle cx="68" cy="88" r="3" fill="#4C1D95"/>
+</svg>

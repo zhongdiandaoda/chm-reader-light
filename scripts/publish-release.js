@@ -341,7 +341,8 @@ function uploadReleaseAsset(
       Accept: 'application/vnd.github+json',
       Authorization: `Bearer ${token}`,
       'Content-Length': stats.size,
-      'Content-Type': assetPath.endsWith('.zip') ? 'application/zip' : 'text/plain',
+      'Content-Type': assetPath.endsWith('.zip') ? 'application/zip'
+        : assetPath.endsWith('.dmg') ? 'application/x-apple-diskimage' : 'text/plain',
       'User-Agent': 'chm-reader-light-release-publish',
       'X-GitHub-Api-Version': '2022-11-28',
     };

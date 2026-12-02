@@ -27,13 +27,17 @@ A lightweight, offline CHM reader for macOS. Organize local manuals in a library
 
 ## Download and Install
 
-Download `CHMReaderLight-mac-arm64.zip` from [GitHub Releases](https://github.com/zhongdiandaoda/chm-reader-light/releases).
+Download `CHMReaderLight-mac-arm64.dmg` (recommended) or `CHMReaderLight-mac-arm64.zip` from [GitHub Releases](https://github.com/zhongdiandaoda/chm-reader-light/releases).
 
-Each archive has a matching `.zip.sha256` file. Verify both files from the same directory:
+Each download has a matching checksum: `CHMReaderLight-mac-arm64.dmg.sha256` or `CHMReaderLight-mac-arm64.zip.sha256`. Download the matching pair into the same directory and run the command for your chosen format:
 
 ```bash
+shasum -a 256 -c CHMReaderLight-mac-arm64.dmg.sha256
+# For the ZIP download:
 shasum -a 256 -c CHMReaderLight-mac-arm64.zip.sha256
 ```
+
+Open the DMG and drag **CHMReaderLight.app** to **Applications**, then eject the disk image.
 
 Current builds are not Apple-notarized. If macOS blocks the first launch, review the app under **System Settings > Privacy & Security**. See the [install guide](./docs/install-macos.md) for complete steps.
 

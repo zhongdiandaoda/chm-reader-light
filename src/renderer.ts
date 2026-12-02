@@ -1537,6 +1537,8 @@ function movePage(offset: number): void {
 function applyBook(book: OpenedBook): void {
   if (!book) return;
 
+  showView('reader');
+
   const preferredSearchScope = loadReaderSearchScopePreference();
   currentBook = book;
   currentTopicPath = null;
