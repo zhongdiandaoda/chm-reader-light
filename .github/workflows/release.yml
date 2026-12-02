@@ -108,6 +108,8 @@ jobs:
           path: |
             CHMReaderLight-mac-arm64.zip
             CHMReaderLight-mac-arm64.zip.sha256
+            CHMReaderLight-mac-arm64.dmg
+            CHMReaderLight-mac-arm64.dmg.sha256
           if-no-files-found: error
 
   attest:
@@ -134,6 +136,8 @@ jobs:
           subject-path: |
             dist/attest/CHMReaderLight-mac-arm64.zip
             dist/attest/CHMReaderLight-mac-arm64.zip.sha256
+            dist/attest/CHMReaderLight-mac-arm64.dmg
+            dist/attest/CHMReaderLight-mac-arm64.dmg.sha256
 
   prepare_publish:
     name: Prepare GitHub Release publication
@@ -179,6 +183,8 @@ jobs:
             scripts/publish-release.js
             dist/release/CHMReaderLight-mac-arm64.zip
             dist/release/CHMReaderLight-mac-arm64.zip.sha256
+            dist/release/CHMReaderLight-mac-arm64.dmg
+            dist/release/CHMReaderLight-mac-arm64.dmg.sha256
           if-no-files-found: error
           retention-days: 1
           compression-level: 0

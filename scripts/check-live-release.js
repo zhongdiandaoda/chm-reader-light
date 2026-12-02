@@ -9,6 +9,8 @@ const REPOSITORY_SLUG = 'zhongdiandaoda/chm-reader-light';
 const EXPECTED_LIVE_RELEASE_ASSETS = [
   'CHMReaderLight-mac-arm64.zip',
   'CHMReaderLight-mac-arm64.zip.sha256',
+  'CHMReaderLight-mac-arm64.dmg',
+  'CHMReaderLight-mac-arm64.dmg.sha256',
 ];
 const EXPECTED_LIVE_RELEASE_ASSET_SET = new Set(EXPECTED_LIVE_RELEASE_ASSETS);
 const LATEST_RELEASE_URL = `https://github.com/${REPOSITORY_SLUG}/releases/latest`;
@@ -191,7 +193,7 @@ async function fetchLatestReleaseHtml(tag) {
 }
 
 function isMacReleaseAsset(assetName) {
-  return /^CHMReaderLight-mac-.+\.zip(?:\.sha256)?$/.test(assetName);
+  return /^CHMReaderLight-mac-.+\.(?:zip|dmg)(?:\.sha256)?$/.test(assetName);
 }
 
 function verifyLiveReleaseAssets(release, options = {}) {
@@ -260,7 +262,7 @@ function verifyLiveReleaseTagCommit(tag, actualCommit, expectedCommit) {
 }
 
 function parseLiveReleaseHtml(html, url = LATEST_RELEASE_URL) {
-  const assetNames = new Set(html.match(/CHMReaderLight-mac-[A-Za-z0-9._-]+\.zip(?:\.sha256)?/g) || []);
+  const assetNames = new Set(html.match(/CHMReaderLight-mac-[A-Za-z0-9._-]+\.(?:zip|dmg)(?:\.sha256)?/g) || []);
 
   return {
     tag_name: 'HTML fallback',
@@ -359,7 +361,7 @@ async function main(argv = process.argv) {
     console.error('Live release asset check failed:');
     if (error.message.includes('GitHub API request failed with 404')) {
       console.error('- No latest public GitHub Release was found for zhongdiandaoda/chm-reader-light.');
-      console.error('- Publish a non-draft, non-prerelease GitHub Release with the Apple Silicon zip and checksum before announcing download links.');
+      console.error('- Publish a non-draft, non-prerelease GitHub Release with the Apple Silicon zip, DMG, and checksums before announcing download links.');
       printRemediation();
       process.exitCode = 1;
       return;

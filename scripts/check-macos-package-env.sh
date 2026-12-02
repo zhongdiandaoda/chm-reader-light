@@ -13,7 +13,7 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
 fi
 
 missing_tool=0
-for tool in clang codesign curl ditto install_name_tool lipo otool patch shasum swift tar; do
+for tool in clang codesign curl ditto hdiutil install_name_tool lipo otool patch shasum swift tar; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     printf "Missing packaging tool: %s. Install the Xcode Command Line Tools.\n" "$tool" >&2
     missing_tool=1

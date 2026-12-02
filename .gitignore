@@ -13,3 +13,6 @@ build/
 /CHMReaderLight-mac-*.zip
 /CHMReaderLight-mac-*.zip.sha256
 /Report
+
+/CHMReaderLight-mac-*.dmg
+/CHMReaderLight-mac-*.dmg.sha256

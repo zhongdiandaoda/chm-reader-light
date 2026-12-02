@@ -7,46 +7,53 @@ output_dir="${2:-$root_dir}"
 
 case "$arch" in
   arm64) ;;
-  *)
-    printf "Usage: %s <arm64> [output-directory]\n" "$0" >&2
-    exit 2
-    ;;
+  *) printf "Usage: %s <arm64> [output-directory]\n" "$0" >&2; exit 2 ;;
 esac
 
-artifact_name="CHMReaderLight-mac-$arch.zip"
+artifact_base="CHMReaderLight-mac-$arch"
 app_path="$root_dir/dist/CHMReaderLight-darwin-$arch/CHMReaderLight.app"
 resolved_output_dir="$(mkdir -p "$output_dir" && cd "$output_dir" && pwd)"
-artifact_path="$resolved_output_dir/$artifact_name"
-checksum_path="$artifact_path.sha256"
-
-if [[ -e "$artifact_path" || -e "$checksum_path" ]]; then
-  printf "Refusing to overwrite an existing release artifact or checksum in %s\n" "$resolved_output_dir" >&2
-  exit 1
-fi
-
-temporary_artifact_path="$resolved_output_dir/.$artifact_name.$$.tmp.zip"
-temporary_checksum_path="$resolved_output_dir/.$artifact_name.$$.tmp.sha256"
-publishing_started=0
-publication_complete=0
-
-cleanup_temporary_outputs() {
-  rm -f "$temporary_artifact_path" "$temporary_checksum_path"
-  if [[ "$publishing_started" == "1" && "$publication_complete" != "1" ]]; then
-    rm -f "$artifact_path" "$checksum_path"
+release_files=("$artifact_base.zip" "$artifact_base.zip.sha256" "$artifact_base.dmg" "$artifact_base.dmg.sha256")
+for file_name in "${release_files[@]}"; do
+  if [[ -e "$resolved_output_dir/$file_name" ]]; then
+    printf "Refusing to overwrite an existing release artifact or checksum: %s\n" "$resolved_output_dir/$file_name" >&2
+    exit 1
   fi
+done
+
+work_dir="$(mktemp -d "$resolved_output_dir/.release-$arch.XXXXXX")"
+published_files=()
+publication_complete=0
+cleanup() {
+  if [[ "$publication_complete" != "1" && "${#published_files[@]}" -gt 0 ]]; then
+    for file_path in "${published_files[@]}"; do rm -f "$file_path"; done
+  fi
+  rm -rf "$work_dir"
 }
-trap cleanup_temporary_outputs EXIT
+trap cleanup EXIT
 
 "$root_dir/scripts/package-macos.sh" "$arch"
-ditto -c -k --sequesterRsrc --keepParent "$app_path" "$temporary_artifact_path"
-artifact_sha256="$(shasum -a 256 "$temporary_artifact_path" | awk '{ print $1 }')"
-printf "%s  %s\n" "$artifact_sha256" "$artifact_name" > "$temporary_checksum_path"
-"$root_dir/scripts/check-macos-release-bundle.sh" "$temporary_artifact_path" "$arch"
+ditto -c -k --sequesterRsrc --keepParent "$app_path" "$work_dir/$artifact_base.zip"
+"$root_dir/scripts/check-macos-release-bundle.sh" "$work_dir/$artifact_base.zip" "$arch"
 
-publishing_started=1
-mv "$temporary_artifact_path" "$artifact_path"
-mv "$temporary_checksum_path" "$checksum_path"
+mkdir "$work_dir/dmg-root"
+ditto "$app_path" "$work_dir/dmg-root/CHMReaderLight.app"
+ln -s /Applications "$work_dir/dmg-root/Applications"
+hdiutil create -volname CHMReaderLight -srcfolder "$work_dir/dmg-root" \
+  -fs HFS+ -format UDZO "$work_dir/$artifact_base.dmg"
+"$root_dir/scripts/check-macos-release-bundle.sh" "$work_dir/$artifact_base.dmg" "$arch"
+
+for extension in zip dmg; do
+  artifact_name="$artifact_base.$extension"
+  artifact_sha256="$(shasum -a 256 "$work_dir/$artifact_name" | awk '{ print $1 }')"
+  printf "%s  %s\n" "$artifact_sha256" "$artifact_name" > "$work_dir/$artifact_name.sha256"
+done
+node "$root_dir/scripts/check-release-artifacts.js" "$work_dir"
+
+for file_name in "${release_files[@]}"; do
+  # A hard link publishes without replacing a file created by a concurrent run.
+  ln "$work_dir/$file_name" "$resolved_output_dir/$file_name"
+  published_files+=("$resolved_output_dir/$file_name")
+  printf "Generated release file: %s\n" "$resolved_output_dir/$file_name"
+done
 publication_complete=1
-
-printf "Generated release artifact: %s\n" "$artifact_path"
-printf "Generated release checksum: %s\n" "$checksum_path"

@@ -4,6 +4,21 @@ Notable user-facing changes to CHMReaderLight are documented here.
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-02
+
+### Fixed
+
+- Opening a CHM from Finder or the command line now switches from the library to the reader when the document loads.
+
+### Added
+
+- Added a separately named CHMReaderLight Local test build with a purple flask icon and independent application data.
+- Apple Silicon DMG installer with an Applications shortcut, published alongside the ZIP download and separate SHA-256 checksums.
+
+### Security
+
+- Updated Electron and packaging dependencies to compatible security patch releases.
+
 ## 0.1.1 - 2026-09-10
 
 - Improved local macOS packaging speed by reusing verified CHMLib and icon build inputs and avoiding a duplicate application build.

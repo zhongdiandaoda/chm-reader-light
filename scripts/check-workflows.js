@@ -166,7 +166,7 @@ function verifyWorkflowTrustSettings() {
   );
   requirePattern(
     preparePublishJob,
-    /name: Upload minimal release publication input\n        id: publish_input(?:.|\n)*?name: release-publish-input\n          path: \|\n            package[.]json\n            docs\/release-template[.]md\n            scripts\/check-release-artifacts[.]js\n            scripts\/publish-release[.]js\n            dist\/release\/CHMReaderLight-mac-arm64[.]zip\n            dist\/release\/CHMReaderLight-mac-arm64[.]zip[.]sha256\n          if-no-files-found: error\n          retention-days: 1\n          compression-level: 0/,
+    /name: Upload minimal release publication input\n        id: publish_input(?:.|\n)*?name: release-publish-input\n          path: \|\n            package[.]json\n            docs\/release-template[.]md\n            scripts\/check-release-artifacts[.]js\n            scripts\/publish-release[.]js\n            dist\/release\/CHMReaderLight-mac-arm64[.]zip\n            dist\/release\/CHMReaderLight-mac-arm64[.]zip[.]sha256\n            dist\/release\/CHMReaderLight-mac-arm64[.]dmg\n            dist\/release\/CHMReaderLight-mac-arm64[.]dmg[.]sha256\n          if-no-files-found: error\n          retention-days: 1\n          compression-level: 0/,
     'allowlisted minimal release publication input artifact',
     errors,
   );
@@ -256,7 +256,7 @@ function verifyWorkflowTrustSettings() {
   requirePattern(releaseWorkflow, /actions\/attest@[a-f0-9]{40} # v4/, 'pinned release artifact attestation action', errors);
   requirePattern(
     releaseWorkflow,
-    /attest:(?:.|\n)*?subject-path: \|\n\s+dist\/attest\/CHMReaderLight-mac-arm64[.]zip\n\s+dist\/attest\/CHMReaderLight-mac-arm64[.]zip[.]sha256/,
+    /attest:(?:.|\n)*?subject-path: \|\n\s+dist\/attest\/CHMReaderLight-mac-arm64[.]zip\n\s+dist\/attest\/CHMReaderLight-mac-arm64[.]zip[.]sha256\n\s+dist\/attest\/CHMReaderLight-mac-arm64[.]dmg\n\s+dist\/attest\/CHMReaderLight-mac-arm64[.]dmg[.]sha256/,
     'complete isolated release artifact attestation subjects',
     errors,
   );

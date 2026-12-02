@@ -409,13 +409,15 @@ test('verifyReleaseArtifacts accepts the Apple Silicon release zip with a matchi
   const releaseDir = makeTempReleaseDir();
 
   writeArtifactWithChecksum(releaseDir, 'CHMReaderLight-mac-arm64.zip', 'arm build');
+  writeArtifactWithChecksum(releaseDir, 'CHMReaderLight-mac-arm64.dmg', 'arm disk image');
 
-  assert.deepEqual(EXPECTED_RELEASE_ARTIFACTS, ['CHMReaderLight-mac-arm64.zip']);
+  assert.deepEqual(EXPECTED_RELEASE_ARTIFACTS, ['CHMReaderLight-mac-arm64.zip', 'CHMReaderLight-mac-arm64.dmg']);
   assert.deepEqual(verifyReleaseArtifacts(releaseDir), []);
 });
 
 test('verifyReleaseArtifacts reports missing artifacts and checksum mismatches', () => {
   const releaseDir = makeTempReleaseDir();
+  writeArtifactWithChecksum(releaseDir, 'CHMReaderLight-mac-arm64.dmg', 'arm disk image');
   const incorrectChecksum = '0'.repeat(64);
   const armBuild = 'arm build';
   const actualChecksum = crypto.createHash('sha256').update(armBuild).digest('hex');
@@ -432,6 +434,7 @@ test('verifyReleaseArtifacts reports missing artifacts and checksum mismatches',
 
 test('verifyReleaseArtifacts rejects a checksum naming a different release artifact', () => {
   const releaseDir = makeTempReleaseDir();
+  writeArtifactWithChecksum(releaseDir, 'CHMReaderLight-mac-arm64.dmg', 'arm disk image');
   const artifactName = 'CHMReaderLight-mac-arm64.zip';
   const content = 'arm build';
   const checksum = crypto.createHash('sha256').update(content).digest('hex');
@@ -455,6 +458,8 @@ test('verifyReleaseArtifacts reports missing release files', () => {
   assert.deepEqual(errors, [
     'Missing release artifact: CHMReaderLight-mac-arm64.zip',
     'Missing checksum file: CHMReaderLight-mac-arm64.zip.sha256',
+    'Missing release artifact: CHMReaderLight-mac-arm64.dmg',
+    'Missing checksum file: CHMReaderLight-mac-arm64.dmg.sha256',
   ]);
 });
 
@@ -462,6 +467,7 @@ test('verifyReleaseArtifacts reports unexpected macOS release files', () => {
   const releaseDir = makeTempReleaseDir();
 
   writeArtifactWithChecksum(releaseDir, 'CHMReaderLight-mac-arm64.zip', 'arm build');
+  writeArtifactWithChecksum(releaseDir, 'CHMReaderLight-mac-arm64.dmg', 'arm disk image');
   fs.writeFileSync(path.join(releaseDir, 'CHMReaderLight-mac-universal.zip'), 'old universal build');
   fs.writeFileSync(path.join(releaseDir, 'CHMReaderLight-mac-universal.zip.sha256'), `${'1'.repeat(64)}  CHMReaderLight-mac-universal.zip\n`);
   fs.writeFileSync(path.join(releaseDir, 'notes.txt'), 'release notes draft');
@@ -554,6 +560,7 @@ test('parseCheckLiveReleaseArgs rejects missing and malformed release tags', () 
 test('snapshotExpectedLiveReleaseAssets records verified local sizes and SHA-256 digests', () => {
   const releaseDir = makeTempReleaseDir();
   writeArtifactWithChecksum(releaseDir, 'CHMReaderLight-mac-arm64.zip', 'arm build');
+  writeArtifactWithChecksum(releaseDir, 'CHMReaderLight-mac-arm64.dmg', 'arm disk image');
   const expected = snapshotExpectedLiveReleaseAssets(releaseDir);
 
   assert.deepEqual(Object.keys(expected).sort(), EXPECTED_LIVE_RELEASE_ASSETS.slice().sort());
@@ -596,6 +603,8 @@ test('verifyLiveReleaseAssets reports missing and stale latest release assets', 
     assets: [
       { name: 'CHMReaderLight-mac-arm64.zip' },
       { name: 'CHMReaderLight-mac-arm64.zip.sha256' },
+      { name: 'CHMReaderLight-mac-arm64.dmg' },
+      { name: 'CHMReaderLight-mac-arm64.dmg.sha256' },
       { name: 'CHMReaderLight-mac-universal.zip' },
       { name: 'CHMReaderLight-mac-universal.zip.sha256' },
       { name: 'notes.txt' },
@@ -669,6 +678,8 @@ test('parseLiveReleaseHtml extracts visible macOS release assets', () => {
   const parsedRelease = parseLiveReleaseHtml(`
     <a href="/downloads/CHMReaderLight-mac-arm64.zip">CHMReaderLight-mac-arm64.zip</a>
     <a href="/downloads/CHMReaderLight-mac-arm64.zip.sha256">CHMReaderLight-mac-arm64.zip.sha256</a>
+    <a href="/downloads/CHMReaderLight-mac-arm64.dmg">CHMReaderLight-mac-arm64.dmg</a>
+    <a href="/downloads/CHMReaderLight-mac-arm64.dmg.sha256">CHMReaderLight-mac-arm64.dmg.sha256</a>
     <a href="/downloads/CHMReaderLight-mac-universal.zip">CHMReaderLight-mac-universal.zip</a>
   `);
 
@@ -689,6 +700,8 @@ test('formatLiveReleaseRemediation points maintainers to the safe publish helper
     'Create or update a non-draft GitHub Release with:',
     '  - CHMReaderLight-mac-arm64.zip',
     '  - CHMReaderLight-mac-arm64.zip.sha256',
+    '  - CHMReaderLight-mac-arm64.dmg',
+    '  - CHMReaderLight-mac-arm64.dmg.sha256',
     'Run npm run check:remote-release again before sharing download links.',
   ]);
 });
@@ -1451,6 +1464,8 @@ test('repository release template renders a complete tag-specific release body',
   for (const assetName of [
     'CHMReaderLight-mac-arm64.zip',
     'CHMReaderLight-mac-arm64.zip.sha256',
+    'CHMReaderLight-mac-arm64.dmg',
+    'CHMReaderLight-mac-arm64.dmg.sha256',
   ]) {
     assert.ok(
       releaseBody.includes(
@@ -1529,6 +1544,8 @@ test('buildReleasePublishPlan includes the release payload and expected upload a
   assert.deepEqual(plan.assets.map((assetPath) => path.basename(assetPath)), [
     'CHMReaderLight-mac-arm64.zip',
     'CHMReaderLight-mac-arm64.zip.sha256',
+    'CHMReaderLight-mac-arm64.dmg',
+    'CHMReaderLight-mac-arm64.dmg.sha256',
   ]);
   assert.deepEqual(plan.assetSnapshots.map(({ path: assetPath, size, sha256 }) => ({
     name: path.basename(assetPath),
@@ -1968,47 +1985,54 @@ test('uploadReleaseAsset rejects same-inode content changes made after its prefl
   assert.equal(Buffer.concat(uploadedChunks).toString(), 'BBBB');
 });
 
-test('uploadReleaseAsset accepts bytes that still match the verified snapshot', async () => {
-  const releaseDir = makeTempReleaseDir();
-  const assetPath = path.join(releaseDir, 'CHMReaderLight-mac-arm64.zip');
-  const verifiedBytes = Buffer.from('verified release bytes');
-  fs.writeFileSync(assetPath, verifiedBytes);
-  const uploadedChunks = [];
+for (const [extension, contentType] of [
+  ['zip', 'application/zip'],
+  ['dmg', 'application/x-apple-diskimage'],
+  ['dmg.sha256', 'text/plain'],
+]) {
+  test(`uploadReleaseAsset uploads verified ${extension} bytes with the correct content type`, async () => {
+    const releaseDir = makeTempReleaseDir();
+    const assetPath = path.join(releaseDir, `CHMReaderLight-mac-arm64.${extension}`);
+    const verifiedBytes = Buffer.from('verified release bytes');
+    fs.writeFileSync(assetPath, verifiedBytes);
+    const uploadedChunks = [];
 
-  await uploadReleaseAsset(
-    'https://uploads.github.test/assets{?name,label}',
-    assetPath,
-    {
-      token: 'test-token',
-      expectedSnapshot: {
-        path: assetPath,
-        size: verifiedBytes.length,
-        sha256: crypto.createHash('sha256').update(verifiedBytes).digest('hex'),
+    await uploadReleaseAsset(
+      'https://uploads.github.test/assets{?name,label}',
+      assetPath,
+      {
+        token: 'test-token',
+        expectedSnapshot: {
+          path: assetPath,
+          size: verifiedBytes.length,
+          sha256: crypto.createHash('sha256').update(verifiedBytes).digest('hex'),
+        },
+        requestFactory: (_url, options, onResponse) => {
+          assert.equal(options.headers['Content-Type'], contentType);
+          const request = new Writable({
+            write(chunk, _encoding, callback) {
+              uploadedChunks.push(Buffer.from(chunk));
+              callback();
+            },
+          });
+          request.setTimeout = () => request;
+          request.on('finish', () => {
+            const response = Readable.from([JSON.stringify({
+              name: path.basename(assetPath),
+              size: verifiedBytes.length,
+              digest: `sha256:${crypto.createHash('sha256').update(verifiedBytes).digest('hex')}`,
+            })]);
+            response.statusCode = 201;
+            onResponse(response);
+          });
+          return request;
+        },
       },
-      requestFactory: (_url, _options, onResponse) => {
-        const request = new Writable({
-          write(chunk, _encoding, callback) {
-            uploadedChunks.push(Buffer.from(chunk));
-            callback();
-          },
-        });
-        request.setTimeout = () => request;
-        request.on('finish', () => {
-          const response = Readable.from([JSON.stringify({
-            name: path.basename(assetPath),
-            size: verifiedBytes.length,
-            digest: `sha256:${crypto.createHash('sha256').update(verifiedBytes).digest('hex')}`,
-          })]);
-          response.statusCode = 201;
-          onResponse(response);
-        });
-        return request;
-      },
-    },
-  );
+    );
 
-  assert.deepEqual(Buffer.concat(uploadedChunks), verifiedBytes);
-});
+    assert.deepEqual(Buffer.concat(uploadedChunks), verifiedBytes);
+  });
+}
 
 test('uploadReleaseAsset rejects GitHub asset metadata that does not match uploaded bytes', async () => {
   const releaseDir = makeTempReleaseDir();
@@ -2386,6 +2410,7 @@ test('buildReleaseArtifactStagePlan finds downloaded workflow artifacts in neste
   const outputDir = path.join(inputDir, 'release');
 
   writeArtifactWithChecksum(path.join(inputDir, 'CHMReaderLight-mac-arm64'), 'CHMReaderLight-mac-arm64.zip', 'arm build');
+  writeArtifactWithChecksum(path.join(inputDir, 'CHMReaderLight-mac-arm64'), 'CHMReaderLight-mac-arm64.dmg', 'arm disk image');
 
   const plan = buildReleaseArtifactStagePlan({ inputDir, outputDir });
   const output = formatReleaseArtifactStagePlan(plan, false);
@@ -2394,6 +2419,8 @@ test('buildReleaseArtifactStagePlan finds downloaded workflow artifacts in neste
   assert.deepEqual(plan.copyOperations.map((operation) => path.basename(operation.to)), [
     'CHMReaderLight-mac-arm64.zip',
     'CHMReaderLight-mac-arm64.zip.sha256',
+    'CHMReaderLight-mac-arm64.dmg',
+    'CHMReaderLight-mac-arm64.dmg.sha256',
   ]);
   assert.match(output, /Release artifact staging plan/);
   assert.match(output, /Mode: dry run/);
@@ -2409,12 +2436,15 @@ test('applyReleaseArtifactStagePlan copies a verified flat release directory', (
   const outputDir = path.join(inputDir, 'release');
 
   writeArtifactWithChecksum(path.join(inputDir, 'CHMReaderLight-mac-arm64'), 'CHMReaderLight-mac-arm64.zip', 'arm build');
+  writeArtifactWithChecksum(path.join(inputDir, 'CHMReaderLight-mac-arm64'), 'CHMReaderLight-mac-arm64.dmg', 'arm disk image');
 
   const plan = buildReleaseArtifactStagePlan({ inputDir, outputDir });
   const errors = applyReleaseArtifactStagePlan(plan);
 
   assert.deepEqual(errors, []);
   assert.deepEqual(fs.readdirSync(outputDir).sort(), [
+    'CHMReaderLight-mac-arm64.dmg',
+    'CHMReaderLight-mac-arm64.dmg.sha256',
     'CHMReaderLight-mac-arm64.zip',
     'CHMReaderLight-mac-arm64.zip.sha256',
   ]);
@@ -2435,4 +2465,58 @@ test('buildReleaseArtifactStagePlan reports duplicate downloads before copying',
   assert.deepEqual(plan.copyOperations, []);
   assert.match(plan.blockers.join('\n'), /Multiple downloaded release files named CHMReaderLight-mac-arm64\.zip/);
   assert.throws(() => applyReleaseArtifactStagePlan(plan), /Release artifact staging blockers must be fixed/);
+});
+
+
+test('DMG root requires the Applications shortcut and rejects redirected shortcuts or extra payloads', () => {
+  const rootDir = makeTempReleaseDir();
+  fs.mkdirSync(path.join(rootDir, 'CHMReaderLight.app'));
+  assert.deepEqual(verifyMacosReleaseRoot(rootDir, 'dmg'), ['DMG must contain an Applications symlink.']);
+  const shortcut = path.join(rootDir, 'Applications');
+  fs.symlinkSync('/Applications', shortcut);
+  assert.deepEqual(verifyMacosReleaseRoot(rootDir, 'dmg'), []);
+  fs.unlinkSync(shortcut);
+  fs.symlinkSync('/tmp', shortcut);
+  assert.deepEqual(verifyMacosReleaseRoot(rootDir, 'dmg'), ['DMG Applications entry must be a symlink to /Applications.']);
+  fs.unlinkSync(shortcut);
+  fs.symlinkSync('/Applications', shortcut);
+  fs.writeFileSync(path.join(rootDir, 'unexpected.txt'), 'payload');
+  assert.deepEqual(verifyMacosReleaseRoot(rootDir, 'dmg'), ['Unexpected release archive root entry: unexpected.txt']);
+});
+
+test('release verification rejects a ZIP-only release and detects DMG corruption', () => {
+  const releaseDir = makeTempReleaseDir();
+  writeArtifactWithChecksum(releaseDir, 'CHMReaderLight-mac-arm64.zip', 'arm build');
+  assert.deepEqual(verifyReleaseArtifacts(releaseDir), [
+    'Missing release artifact: CHMReaderLight-mac-arm64.dmg',
+    'Missing checksum file: CHMReaderLight-mac-arm64.dmg.sha256',
+  ]);
+  writeArtifactWithChecksum(releaseDir, 'CHMReaderLight-mac-arm64.dmg', 'disk image');
+  fs.appendFileSync(path.join(releaseDir, 'CHMReaderLight-mac-arm64.dmg'), 'corruption');
+  assert.match(verifyReleaseArtifacts(releaseDir).join('\n'), /Checksum mismatch for CHMReaderLight-mac-arm64[.]dmg/);
+});
+
+
+test('release packaging removes temporary output when the app build fails', () => {
+  const rootDir = makeTempReleaseDir();
+  const scriptsDir = path.join(rootDir, 'scripts');
+  const outputDir = path.join(rootDir, 'release');
+  fs.mkdirSync(scriptsDir);
+  fs.copyFileSync(path.join(__dirname, '../scripts/package-macos-release.sh'), path.join(scriptsDir, 'package-macos-release.sh'));
+  fs.writeFileSync(path.join(scriptsDir, 'package-macos.sh'), '#!/usr/bin/env bash\nexit 7\n', { mode: 0o755 });
+  const result = spawnSync('/bin/bash', [path.join(scriptsDir, 'package-macos-release.sh'), 'arm64', outputDir], { encoding: 'utf8' });
+  assert.equal(result.status, 7);
+  assert.doesNotMatch(result.stderr, /unbound variable/);
+  assert.deepEqual(fs.readdirSync(outputDir), []);
+});
+
+test('release packaging refuses an existing DMG before building or overwriting it', () => {
+  const rootDir = makeTempReleaseDir();
+  const artifactPath = path.join(rootDir, 'CHMReaderLight-mac-arm64.dmg');
+  fs.writeFileSync(artifactPath, 'existing image');
+  const result = spawnSync('/bin/bash', [path.join(__dirname, '../scripts/package-macos-release.sh'), 'arm64', rootDir], { encoding: 'utf8' });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Refusing to overwrite.*[.]dmg/);
+  assert.equal(fs.readFileSync(artifactPath, 'utf8'), 'existing image');
+  assert.deepEqual(fs.readdirSync(rootDir), ['CHMReaderLight-mac-arm64.dmg']);
 });

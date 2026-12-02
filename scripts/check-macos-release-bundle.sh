@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
-  printf "Usage: %s <release.zip> <arm64>\n" "$0" >&2
+  printf "Usage: %s <release.zip|release.dmg> <arm64>\n" "$0" >&2
   exit 2
 fi
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -28,14 +28,36 @@ if [[ ! -f "$artifact_path" ]]; then
 fi
 
 work_dir="$(mktemp -d "${TMPDIR:-/tmp}/chmreader-release-check.XXXXXX")"
+mounted=0
 cleanup() {
+  if [[ "$mounted" == "1" ]]; then
+    if ! hdiutil detach "$work_dir/mount"; then
+      printf "Could not detach release image: %s\n" "$work_dir/mount" >&2
+      return 1
+    fi
+  fi
   rm -rf "$work_dir"
 }
 trap cleanup EXIT
 
-ditto -x -k "$artifact_path" "$work_dir"
-node "$root_dir/scripts/check-macos-release-root.js" "$work_dir"
-app_path="$work_dir/CHMReaderLight.app"
+case "$artifact_path" in
+  *.zip)
+    release_root="$work_dir/extracted"
+    mkdir "$release_root"
+    ditto -x -k "$artifact_path" "$release_root"
+    node "$root_dir/scripts/check-macos-release-root.js" "$release_root" zip
+    ;;
+  *.dmg)
+    hdiutil verify "$artifact_path"
+    mkdir "$work_dir/mount"
+    hdiutil attach "$artifact_path" -readonly -nobrowse -noautoopen -mountpoint "$work_dir/mount"
+    mounted=1
+    release_root="$work_dir/mount"
+    node "$root_dir/scripts/check-macos-release-root.js" "$release_root" dmg
+    ;;
+  *) printf "Unsupported release artifact: %s\n" "$artifact_path" >&2; exit 2 ;;
+esac
+app_path="$release_root/CHMReaderLight.app"
 if [[ ! -d "$app_path" ]]; then
   printf "Release artifact must contain CHMReaderLight.app at its root.\n" >&2
   exit 1

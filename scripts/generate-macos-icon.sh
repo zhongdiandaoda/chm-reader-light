@@ -2,7 +2,7 @@
 set -euo pipefail
 
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source_svg="$root_dir/src/assets/app-logo.svg"
+source_svg="${2:-$root_dir/src/assets/app-logo.svg}"
 output_icns="${1:-$root_dir/build/assets/app-icon.icns}"
 rasterizer="$root_dir/scripts/rasterize-svg.swift"
 icns_builder="$root_dir/scripts/build-icns.js"
